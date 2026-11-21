@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-canvas-light text-ink antialiased dark:bg-canvas-dark dark:text-ink-inverse;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-ink dark:text-ink-inverse;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-600 ring-offset-2 ring-offset-canvas-light dark:ring-brand-400 dark:ring-offset-canvas-dark;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-control bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 active:translate-y-px disabled:cursor-not-allowed disabled:bg-slate-300 dark:bg-brand-400 dark:text-[#262220] dark:hover:bg-brand-300 dark:disabled:bg-slate-700;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-control border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-brand-600 hover:text-brand-600 dark:border-stone-600 dark:bg-surface-dark dark:text-ink-inverse dark:hover:border-brand-400 dark:hover:text-brand-400;
+  }
+  .input-base {
+    @apply w-full rounded-control border border-stone-300 bg-white px-4 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-soft focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 dark:border-stone-600 dark:bg-[#211E1B] dark:text-ink-inverse dark:placeholder:text-ink-soft dark:focus:border-brand-400 dark:focus:ring-brand-400/25;
+  }
+  .card {
+    @apply rounded-card border border-stone-200 bg-surface-light shadow-sm dark:border-stone-700/60 dark:bg-surface-dark;
+  }
+  .section-alt {
+    @apply bg-white dark:bg-[#211E1B];
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
