@@ -1,42 +1,53 @@
-import { useId } from 'react';
+import { useState } from 'react';
 
 interface LogoProps {
-  /** "mono" inherits the current text color; "brand" uses the orange tile */
-  variant?: 'brand' | 'mono';
   size?: number;
   className?: string;
+  /** wordmark next to the mark; footer uses it too */
+  showWordmark?: boolean;
 }
 
-export function LogoMark({ variant = 'brand', size = 32, className }: LogoProps) {
-  const mono = variant === 'mono';
-  const gradId = useId();
+/**
+ * Site logo: /logo.jpg with a fallback to the original orange mark if the
+ * image is missing or fails to load. The mark always renders (rounded orange
+ * tile), so the footer never shows a blank white block.
+ */
+export function Logo({ size = 32, className, showWordmark = true }: LogoProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      className={className}
-      aria-hidden="true"
-      focusable="false"
-    >
-      {!mono && (
-        <defs>
-          <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#C2410C" />
-            <stop offset="100%" stopColor="#FB923C" />
-          </linearGradient>
-        </defs>
+    <span className={`inline-flex items-center gap-2 ${className ?? ''}`}>
+      <span
+        className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-brand-600 to-brand-400"
+        style={{ width: size, height: size }}
+      >
+        {!imgFailed ? (
+          <img
+            src="/logo.jpg"
+            alt=""
+            width={size}
+            height={size}
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <FallbackMark size={size} />
+        )}
+      </span>
+      {showWordmark && (
+        <span className="text-lg font-extrabold tracking-tight text-ink dark:text-ink-inverse">
+          Split<span className="text-brand-600 dark:text-brand-400">Easy</span>
+        </span>
       )}
-      <rect
-        x="1"
-        y="1"
-        width="30"
-        height="30"
-        rx="9"
-        fill={mono ? 'currentColor' : `url(#${gradId})`}
-      />
+    </span>
+  );
+}
+
+function FallbackMark({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
       <g
-        stroke={mono ? '#FAF6F0' : '#FFFFFF'}
+        stroke="#FFFFFF"
         strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -49,16 +60,5 @@ export function LogoMark({ variant = 'brand', size = 32, className }: LogoProps)
         <path d="M21.8 15v-4.8H17" />
       </g>
     </svg>
-  );
-}
-
-export function Logo({ variant = 'brand', size = 32, className }: LogoProps) {
-  return (
-    <span className={`inline-flex items-center gap-2 ${className ?? ''}`}>
-      <LogoMark variant={variant} size={size} />
-      <span className="text-lg font-extrabold tracking-tight text-ink dark:text-ink-inverse">
-        Split<span className="text-brand-600 dark:text-brand-400">Easy</span>
-      </span>
-    </span>
   );
 }
