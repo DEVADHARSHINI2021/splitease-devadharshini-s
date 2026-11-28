@@ -1,5 +1,11 @@
 export const TOKEN_KEY = 'token';
 
+const BASE_URL = (
+  (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:5000'
+).replace(/\/+$/, '');
+
+export const NETWORK_ERROR = 'Cannot reach the server. Please try again.';
+
 export function getToken(): string | null {
   try {
     return localStorage.getItem(TOKEN_KEY);
@@ -38,13 +44,16 @@ export class ApiError extends Error {
   }
 }
 
-/** Handles 401 globally: clears token and sends the user to Log in. */
+/** Handles 401 on data routes: clears the token and sends the user to Log in. */
 function handleUnauthorized() {
   clearToken();
   if (!window.location.pathname.startsWith('/login')) {
     window.location.assign('/login');
   }
 }
+
+const isAuthForm = (path: string) =>
+  path === '/api/auth/login' || path === '/api/auth/register' || path === '/api/auth/google';
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
@@ -54,14 +63,19 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(path, { ...options, headers });
-
-  if (res.status === 401) {
-    handleUnauthorized();
-    throw new ApiError('Please log in to continue.', 401);
+  let res: Response;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+  } catch {
+    throw new ApiError(NETWORK_ERROR, 0);
   }
 
   const data = await res.json().catch(() => null);
+
+  if (res.status === 401 && !isAuthForm(path)) {
+    handleUnauthorized();
+    throw new ApiError('Please log in to continue.', 401);
+  }
 
   if (!res.ok) {
     const message =
