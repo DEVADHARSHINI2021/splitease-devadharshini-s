@@ -50,3 +50,16 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Dark mode: clearly readable secondary text (light mode unchanged) */
+.dark .text-ink-muted,
+.dark .dark\:text-ink-muted {
+  color: #d6cfc7 !important;
+}
+.dark .text-ink-soft,
+.dark .dark\:text-ink-soft {
+  color: #bdb4aa !important;
+}
+.dark .input-base::placeholder {
+  color: #a8a097;
+}
