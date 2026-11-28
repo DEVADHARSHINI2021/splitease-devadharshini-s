@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Menu, X, Sun, Moon, LogOut } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
-import { displayName } from '@/context/GroupContext';
+import { displayName, useGroup } from '@/context/GroupContext';
 import { Logo } from '@/components/Logo';
 
 const publicLinks = [
@@ -113,6 +113,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useAuth();
+  const { error } = useGroup();
   const links = user ? navLinks : publicLinks;
 
   return (
@@ -155,6 +156,15 @@ export default function Layout() {
         </div>
         {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} />}
       </header>
+
+      {error && (
+        <div
+          role="alert"
+          className="border-b border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm font-medium text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+        >
+          {error}
+        </div>
+      )}
 
       <main className="flex-1">
         <Outlet />
