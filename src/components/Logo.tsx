@@ -8,7 +8,7 @@ interface LogoProps {
 }
 
 /**
- * Site logo: /logo.jpg with a fallback to the original orange mark if the
+ * Site logo: /logo.jpeg with a fallback to the original orange mark if the
  * image is missing or fails to load. The mark always renders (rounded orange
  * tile), so the footer never shows a blank white block.
  */
@@ -23,7 +23,7 @@ export function Logo({ size = 32, className, showWordmark = true }: LogoProps) {
       >
         {!imgFailed ? (
           <img
-            src="/logo.jpg"
+            src="/logo.jpeg"
             alt=""
             width={size}
             height={size}
