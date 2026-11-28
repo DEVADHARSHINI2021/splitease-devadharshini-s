@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!cancelled) setUser(data.user);
         })
         .catch(() => {
-          if (!cancelled) clearToken();
+          // a 401 already clears the token in api(); keep it if the server is just unreachable
         })
         .finally(() => {
           if (!cancelled) setLoading(false);
