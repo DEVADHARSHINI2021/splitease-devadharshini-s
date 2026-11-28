@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react';
 export const faqs = [
   {
     q: 'How do I create a group?',
-    a: 'Open the Group page and add people by name, one at a time. You can add between 2 and 6 people, and you can remove someone later with the X next to their name. Removing a person also removes any expenses they paid for.',
+    a: 'Open the Group page and add people by name, one at a time. Add as many people as you need (at least 2 to split), and remove someone later with the X next to their name. Removing a person also removes any expenses they paid for.',
   },
   {
     q: 'How do I add an expense?',
@@ -20,15 +20,15 @@ export const faqs = [
   },
   {
     q: 'Can I delete an expense?',
-    a: 'Yes. Every expense on the Expenses page has its own delete button, and deleting it immediately updates all totals and balances everywhere in the app.',
+    a: 'Yes. Every expense on the Add Expense page has its own edit and delete buttons, and deleting it immediately updates all totals and balances everywhere in the app.',
   },
   {
     q: 'How many people can be in a group?',
-    a: 'Between 2 and 6. You can remove people to make room, and the group size is always shown on the Group page.',
+    a: 'As many as you need. Splitting needs at least 2 people, and the group size is always shown on the Group page.',
   },
   {
-    q: 'What are the limits of this demo?',
-    a: 'SplitEasy is a front-end demo: everything lives in your browser\'s memory and resets when you refresh the page. There is no real login, no server, and nothing is stored or shared. Sign-up and login screens are demo-only.',
+    q: 'Is my data saved?',
+    a: 'Yes. Your group and expenses are saved to your account, so they are still there after you refresh the page or log in on another device. Only you can see them.',
   },
 ];
 
