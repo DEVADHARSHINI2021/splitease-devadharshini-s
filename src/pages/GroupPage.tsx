@@ -1,31 +1,40 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { UserPlus, X, Users, AlertCircle, ArrowRight } from 'lucide-react';
-import { useGroup } from '@/context/GroupContext';
+import { useGroup, displayName } from '@/context/GroupContext';
 
 export default function GroupPage() {
   const { people, addPerson, removePerson } = useGroup();
   const [name, setName] = useState('');
   const [error, setError] = useState('');
 
-  const full = people.length >= 6;
+  const [busy, setBusy] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (full) {
-      setError('Your group is full — maximum 6 people.');
-      return;
-    }
     if (!name.trim()) {
       setError('Please enter a name.');
       return;
     }
-    if (!addPerson(name)) {
-      setError('That name is already in the group.');
-      return;
+    setBusy(true);
+    try {
+      await addPerson(name);
+      setName('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not add that person.');
+    } finally {
+      setBusy(false);
     }
-    setName('');
+  };
+
+  const handleRemove = async (id: string) => {
+    setError('');
+    try {
+      await removePerson(id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not remove that person.');
+    }
   };
 
   return (
@@ -33,8 +42,8 @@ export default function GroupPage() {
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Group setup</h1>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted dark:text-ink-muted sm:text-base">
-          Add the people sharing your costs — 2 to 6 of you. Each person is an
-          equal member of the group.
+          Add the people sharing your costs. Each person is an equal member of the
+          group, and you need at least 2 to split.
         </p>
       </header>
 
@@ -52,22 +61,16 @@ export default function GroupPage() {
               setError('');
             }}
             placeholder="e.g. Aman"
-            disabled={full}
             maxLength={30}
             className="input-base flex-1"
           />
-          <button type="submit" disabled={full} className="btn-primary min-h-[44px]">
+          <button type="submit" disabled={busy} className="btn-primary min-h-[44px]">
             <UserPlus className="h-4 w-4" /> Add person
           </button>
         </div>
         {error && (
           <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-red-700 dark:text-red-400">
             <AlertCircle className="h-4 w-4" /> {error}
-          </p>
-        )}
-        {full && !error && (
-          <p className="mt-2 text-sm text-ink-soft dark:text-ink-muted">
-            Group is full at 6 people. Remove someone to make room.
           </p>
         )}
       </form>
@@ -78,7 +81,7 @@ export default function GroupPage() {
             <Users className="h-4 w-4 text-brand-600 dark:text-brand-400" /> Your group
           </h2>
           <span className="rounded bg-brand-50 px-2.5 py-0.5 text-xs font-bold text-brand-800 dark:bg-[#211E1B] dark:text-brand-400">
-            {people.length} / 6
+            {people.length} {people.length === 1 ? 'person' : 'people'}
           </span>
         </div>
 
@@ -97,11 +100,11 @@ export default function GroupPage() {
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">
                     {index + 1}
                   </span>
-                  {person.name}
+                  {displayName(person.name)}
                 </span>
                 <button
-                  onClick={() => removePerson(person.id)}
-                  aria-label={`Remove ${person.name}`}
+                  onClick={() => handleRemove(person.id)}
+                  aria-label={`Remove ${displayName(person.name)}`}
                   className="rounded-control p-2 text-ink-soft transition hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                 >
                   <X className="h-4 w-4" />
