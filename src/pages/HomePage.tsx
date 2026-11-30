@@ -9,14 +9,13 @@ import {
   Building2,
   UtensilsCrossed,
 } from 'lucide-react';
-import { useGroup } from '@/context/GroupContext';
 import { FaqAccordion } from '@/components/FaqAccordion';
 
 const steps = [
   {
     icon: Users,
     title: 'Create a group',
-    text: 'Add 2 to 6 friends by name. No account needed.',
+    text: 'Add the friends sharing your costs, by name.',
   },
   {
     icon: ReceiptText,
@@ -54,8 +53,6 @@ const useCases = [
 ];
 
 export default function HomePage() {
-  const { people } = useGroup();
-
   return (
     <div>
       {/* Hero — centered */}
@@ -80,12 +77,6 @@ export default function HomePage() {
             How it works
           </a>
         </div>
-        {people.length > 0 && (
-          <p className="mt-4 text-sm text-ink-soft dark:text-ink-muted">
-            Welcome back — {people.length} {people.length === 1 ? 'person' : 'people'} in your
-            group.
-          </p>
-        )}
       </section>
 
       {/* How it works — three steps */}
@@ -98,7 +89,7 @@ export default function HomePage() {
             How it works
           </h2>
           <p className="mx-auto mt-2 max-w-md text-center text-sm leading-relaxed text-ink-muted dark:text-ink-muted sm:text-base">
-            Three steps, no sign-up, no spreadsheet.
+            Three steps, no spreadsheet.
           </p>
           <ol className="mt-10 grid gap-4 sm:grid-cols-3">
             {steps.map(({ icon: Icon, title, text }, index) => (
@@ -129,7 +120,7 @@ export default function HomePage() {
               Made for shared spending
             </h2>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-muted dark:text-ink-muted sm:text-base">
-              Any time 2–6 people spend together, SplitEasy keeps the math honest.
+              Any time a group spends together, SplitEasy keeps the math honest.
             </p>
           </div>
           <Link
@@ -189,7 +180,7 @@ export default function HomePage() {
           </h2>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
             Add your group once and every expense after that takes seconds. Your
-            data lives only on this device.
+            group and expenses are saved to your account.
           </p>
           <Link to="/group" className="btn-primary mt-6 px-6 py-3 text-base">
             Create a group <ArrowRight className="h-4 w-4" />
