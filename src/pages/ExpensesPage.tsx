@@ -1,4 +1,30 @@
-{loading ? (
+import { Link } from 'react-router-dom';
+import { ReceiptText, Users } from 'lucide-react';
+import { useGroup, formatRupees, displayName } from '@/context/GroupContext';
+
+export default function ExpensesPage() {
+  const { expenses, people, loading } = useGroup();
+
+  const nameOf = (id: string) =>
+    displayName(people.find((p) => p.id === id)?.name ?? 'Unknown');
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-12 sm:py-16">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Expenses</h1>
+          <p className="mt-2 text-sm text-ink-muted dark:text-ink-muted sm:text-base">
+            {expenses.length === 0
+              ? 'Nothing logged yet.'
+              : `${expenses.length} ${expenses.length === 1 ? 'expense' : 'expenses'} logged.`}
+          </p>
+        </div>
+        <Link to="/add-expense" className="btn-primary min-h-[44px]">
+          Add expense
+        </Link>
+      </header>
+
+      {loading ? (
         <p className="card mt-8 p-8 text-center text-sm text-ink-muted dark:text-ink-muted">
           Loading expenses…
         </p>
@@ -20,7 +46,7 @@
           {expenses.map((expense) => (
             <li key={expense.id}>
             <Link
-              to={`/expenses/${expense.id}`}
+                    to={`/expenses/${expense.id}`}
               className="card flex cursor-pointer items-center gap-3 p-4 transition hover:border-brand-500/50"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-brand-50 text-brand-600 dark:bg-[#211E1B] dark:text-brand-400">
@@ -65,3 +91,4 @@
     </div>
   );
 }
+                    
