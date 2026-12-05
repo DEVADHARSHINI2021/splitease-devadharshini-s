@@ -5,7 +5,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import Layout from '@/components/Layout';
 import RequireAuth from '@/components/RequireAuth';
 import HomePage from '@/pages/HomePage';
-import GroupPage from '@/pages/GroupPage';
+import GroupsPage from '@/pages/GroupsPage';
 import AddExpensePage from '@/pages/AddExpensePage';
 import ExpensesPage from '@/pages/ExpensesPage';
 import ExpenseDetailPage from '@/pages/ExpenseDetailPage';
@@ -29,7 +29,7 @@ export default function App() {
                 <Route path="/signup" element={<SignUpPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route element={<RequireAuth />}>
-                  <Route path="/group" element={<GroupPage />} />
+                  <Route path="/group" element={<GroupsPage />} />
                   <Route path="/add-expense" element={<AddExpensePage />} />
                   <Route path="/expenses" element={<ExpensesPage />} />
                   <Route path="/expenses/:id" element={<ExpenseDetailPage />} />
