@@ -13,7 +13,7 @@ const publicLinks = [
 ];
 
 const privateLinks = [
-  { to: '/group', label: 'Group' },
+  { to: '/group', label: 'Groups' },
   { to: '/add-expense', label: 'Add Expense' },
   { to: '/expenses', label: 'Expenses' },
   { to: '/balances', label: 'Balances' },
