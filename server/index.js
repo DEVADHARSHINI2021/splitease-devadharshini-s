@@ -11,8 +11,7 @@ app.use(express.json());
 app.get('/', (req, res) => res.json({ status: 'SplitEasy API running' }));
 const auth = require('./middleware/auth');
 app.use('/api/auth', require('./routes/auth'));
-app.use('/api/people', auth, require('./routes/people'));
-app.use('/api/expenses', auth, require('./routes/expenses'));
+app.use('/api/groups', auth, require('./routes/groups'));
 
 app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
 app.use((err, req, res, next) => {
