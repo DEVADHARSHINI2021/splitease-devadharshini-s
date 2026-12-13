@@ -14,7 +14,7 @@ function StatCard({ label, value }: { label: string; value: string }) {
 }
 
 export default function BalancesPage() {
-  const { people, expenses, total, equalShare, balances, loading } = useGroup();
+  const { people, expenses, total, equalShare, balances, loading, currentGroup } = useGroup();
 
   if (loading) {
     return (
@@ -52,11 +52,14 @@ export default function BalancesPage() {
           {people.length === 1 ? 'member' : 'members'} of your group. Expenses shared with
           specific people count only for them.
         </p>
+        {currentGroup && (
+          <Link to={`/groups/${currentGroup.id}/settle-up`} className="btn-primary mt-4 min-h-[44px]">Settle Up</Link>
+        )}
       </header>
 
       <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatCard label="Total spent" value={formatRupees(total)} />
-        <StatCard label="Share per person" value={formatRupees(equalShare)} />
+        <StatCard label="Average per member" value={formatRupees(equalShare)} />
         <StatCard label="Expenses logged" value={String(expenses.length)} />
       </div>
 
