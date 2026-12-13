@@ -4,7 +4,7 @@ import { Users, AlertCircle, ArrowRight, Trash2, FolderPlus } from 'lucide-react
 import { useGroup, displayName } from '@/context/GroupContext';
 
 export default function GroupsPage() {
-  const { groups, currentGroup, selectGroup, createGroup, deleteGroup } = useGroup();
+  const { groups, currentGroup, selectGroup, createGroup, deleteGroup, loading, error: loadError } = useGroup();
   const [name, setName] = useState('');
   const [membersText, setMembersText] = useState('');
   const [error, setError] = useState('');
@@ -35,6 +35,7 @@ export default function GroupsPage() {
   };
 
   const handleDelete = async (id: string) => {
+    if (!window.confirm('Delete this group and its expenses?')) return;
     setError('');
     try {
       await deleteGroup(id);
@@ -81,7 +82,7 @@ export default function GroupsPage() {
           className="input-base mt-2 w-full"
         />
         <button type="submit" disabled={busy} className="btn-primary mt-3 min-h-[44px] w-full">
-          <FolderPlus className="h-4 w-4" /> Create group
+          <FolderPlus className="h-4 w-4" /> {busy ? 'Creating…' : 'Create group'}
         </button>
         {error && (
           <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-red-700 dark:text-red-400">
@@ -100,7 +101,11 @@ export default function GroupsPage() {
           </span>
         </div>
 
-        {groups.length === 0 ? (
+        {loading && groups.length === 0 ? (
+          <p role="status" className="mt-4 text-sm text-ink-muted">Loading your groups…</p>
+        ) : loadError && groups.length === 0 ? (
+          <p className="mt-4 text-sm text-ink-muted">Refresh the page to retry.</p>
+        ) : groups.length === 0 ? (
           <p className="mt-4 rounded-control bg-canvas-light px-4 py-8 text-center text-sm text-ink-soft dark:bg-[#211E1B] dark:text-ink-muted">
             No groups yet. Create your first group above to get started.
           </p>
@@ -128,18 +133,23 @@ export default function GroupsPage() {
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {isOpen ? (
-                    <Link to="/expenses" className="btn-primary mt-3 w-full min-h-[44px]">
+                    <Link to="/expenses" className="btn-primary w-full min-h-[44px]">
                       Open expenses <ArrowRight className="h-4 w-4" />
                     </Link>
                   ) : (
                     <button
                       onClick={() => selectGroup(group.id)}
-                      className="btn-secondary mt-3 w-full min-h-[44px]"
+                      className="btn-secondary w-full min-h-[44px]"
                     >
                       Open this group
                     </button>
                   )}
+                  <Link to={`/groups/${group.id}/settle-up`} className="btn-secondary w-full min-h-[44px]">
+                    Settle Up
+                  </Link>
+                  </div>
                 </li>
               );
             })}
