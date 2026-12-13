@@ -44,8 +44,8 @@ Captured locally with sample data.
 
 ### Groups
 
-![SplitEasy's groups screen with a sample group](docs/groups.png)
+![SplitEasy's groups screen with a sample group](docs/groups.jpeg)
 
 ### Settle Up
 
-![SplitEasy shows Karan and Riya's suggested payments to Aman](docs/settle-up.png)
+![SplitEasy shows Karan and Riya's suggested payments to Aman](docs/settle-up.jpeg)
