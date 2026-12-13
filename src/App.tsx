@@ -9,6 +9,7 @@ import GroupsPage from '@/pages/GroupsPage';
 import AddExpensePage from '@/pages/AddExpensePage';
 import ExpensesPage from '@/pages/ExpensesPage';
 import ExpenseDetailPage from '@/pages/ExpenseDetailPage';
+import SettleUpPage from '@/pages/SettleUpPage';
 import BalancesPage from '@/pages/BalancesPage';
 import UseCasesPage from '@/pages/UseCasesPage';
 import FaqPage from '@/pages/FaqPage';
@@ -33,6 +34,7 @@ export default function App() {
                   <Route path="/add-expense" element={<AddExpensePage />} />
                   <Route path="/expenses" element={<ExpensesPage />} />
                   <Route path="/expenses/:id" element={<ExpenseDetailPage />} />
+                  <Route path="/groups/:groupId/settle-up" element={<SettleUpPage />} />
                   <Route path="/balances" element={<BalancesPage />} />
                 </Route>
                 <Route path="*" element={<HomePage />} />
