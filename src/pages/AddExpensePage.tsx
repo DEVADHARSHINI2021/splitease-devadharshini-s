@@ -389,7 +389,7 @@ function BalanceList() {
 }
 
 export default function AddExpensePage() {
-  const { expenses, loading } = useGroup();
+  const { expenses, loading, currentGroup, error } = useGroup();
   const [editingId, setEditingId] = useState<string | null>(null);
   const editing = expenses.find((e) => e.id === editingId) ?? null;
 
@@ -404,7 +404,11 @@ export default function AddExpensePage() {
       </header>
 
       <div className="mt-8 space-y-6">
-        <ExpenseForm editing={editing} onDone={() => setEditingId(null)} />
+        {loading ? (
+          <p role="status" className="card p-5 text-sm">Loading group…</p>
+        ) : error ? (
+          <p className="card p-5 text-sm">Refresh to reload your group before editing expenses.</p>
+        ) : <ExpenseForm key={currentGroup?.id} editing={editing} onDone={() => setEditingId(null)} />}
 
         <section>
           <h2 className="text-lg font-bold">
@@ -446,8 +450,7 @@ export default function AddExpensePage() {
           )}
         </section>
 
-        <Totals />
-        <BalanceList />
+        {!loading && !error && <><Totals /><BalanceList /></>}
 
         <p className="text-center text-xs text-ink-muted dark:text-ink-muted">
           See the same data on the{' '}
