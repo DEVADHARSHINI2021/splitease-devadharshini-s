@@ -24,8 +24,8 @@ const steps = [
   },
   {
     icon: Scale,
-    title: 'See balances',
-    text: 'Everyone\u2019s fair share, worked out to the rupee.',
+    title: 'Settle up',
+    text: 'See exactly who should pay whom, and how much.',
   },
 ];
 
