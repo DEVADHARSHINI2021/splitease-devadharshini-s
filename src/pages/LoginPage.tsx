@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { LogoMarkFallback } from '@/components/LogoBrand';
+import { Logo } from '@/components/Logo';
 import GoogleButton from '@/components/GoogleButton';
 
 export default function LoginPage() {
@@ -35,7 +35,7 @@ export default function LoginPage() {
     <div className="mx-auto max-w-md px-4 py-12 sm:py-16">
       <header className="text-center">
         <span className="mx-auto flex w-fit items-center justify-center rounded-2xl bg-brand-600 p-3">
-          <LogoMarkFallback size={28} />
+          <Logo size={52} showWordmark={false} />
         </span>
         <h1 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
           Welcome back
