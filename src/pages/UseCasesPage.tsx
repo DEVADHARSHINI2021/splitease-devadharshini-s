@@ -78,7 +78,7 @@ export default function UseCasesPage() {
           Got a group in mind?
         </h2>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
-          Set up your people in under a minute — no account required.
+          Sign in to create a group and start tracking expenses.
         </p>
         <Link to="/group" className="btn-primary mt-6 px-6 py-3 text-base">
           Go to Group Setup <ArrowRight className="h-4 w-4" />
