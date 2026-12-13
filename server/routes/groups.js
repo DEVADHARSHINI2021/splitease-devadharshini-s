@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Group = require('../models/Group');
 const Expense = require('../models/Expense');
+const calculateSettlements = require('../lib/calculateSettlements');
 
 const router = express.Router();
 
@@ -31,8 +32,8 @@ function cleanExpense(body, group) {
     : [];
 
   if (!description) return { error: 'Description is required.' };
-  if (!Number.isFinite(amount) || amount <= 0)
-    return { error: 'Amount must be a number greater than 0.' };
+  if (!Number.isFinite(amount) || !Number.isSafeInteger(Math.round(amount * 100) * 60) || Math.round(amount * 100) < 1)
+    return { error: 'Enter a valid amount of at least ₹0.01.' };
   if (!group.members.includes(paidBy))
     return { error: 'The payer must be a member of the group.' };
   if (sharedBy.some((n) => !group.members.includes(n)))
@@ -76,6 +77,18 @@ router.get('/:id/expenses', async (req, res, next) => {
     const group = await ownGroup(req);
     if (!group) return res.status(404).json({ error: 'Group not found.' });
     res.json(await Expense.find({ groupId: group._id }).sort({ date: -1, _id: -1 }));
+  } catch (e) { next(e); }
+});
+
+// GET /api/groups/:id/settlements - compute the current group's settle-up plan
+router.get('/:id/settlements', async (req, res, next) => {
+  try {
+    const group = await ownGroup(req);
+    if (!group) return res.status(404).json({ error: 'Group not found.' });
+    const expenses = await Expense.find({ groupId: group._id })
+      .select('amount paidBy sharedBy -_id').lean();
+    res.set('Cache-Control', 'no-store');
+    res.json(calculateSettlements(group.members, expenses));
   } catch (e) { next(e); }
 });
 
