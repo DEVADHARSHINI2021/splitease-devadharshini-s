@@ -116,7 +116,9 @@ export function GroupProvider({ children }: { children: ReactNode }) {
   const [groups, setGroups] = useState<GroupInfo[]>([]);
   const [currentGroupId, setCurrentGroupId] = useState<string | null>(getSavedGroupId());
   const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [groupsLoading, setGroupsLoading] = useState(true);
+  const [expensesLoading, setExpensesLoading] = useState(false);
+  const loading = groupsLoading || expensesLoading;
   const [error, setError] = useState<string | null>(null);
 
   // Load the logged-in user's groups.
@@ -125,10 +127,13 @@ export function GroupProvider({ children }: { children: ReactNode }) {
       setGroups([]);
       setExpenses([]);
       setCurrentGroupId(null);
+      setError(null);
+      setGroupsLoading(false);
       return;
     }
     let cancelled = false;
-    setLoading(true);
+    setError(null);
+    setGroupsLoading(true);
     api<ApiGroup[]>('/api/groups')
       .then((raw) => {
         if (cancelled) return;
@@ -142,7 +147,7 @@ export function GroupProvider({ children }: { children: ReactNode }) {
         if (!cancelled) setError('Could not load your groups.');
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setGroupsLoading(false);
       });
     return () => {
       cancelled = true;
@@ -161,12 +166,14 @@ export function GroupProvider({ children }: { children: ReactNode }) {
 
   // Load the open group's expenses.
   useEffect(() => {
-    if (!user || !currentGroupId) {
-      setExpenses([]);
+    setExpenses([]);
+    if (!user || !currentGroupId || !currentGroup) {
+      setExpensesLoading(false);
       return;
     }
     let cancelled = false;
-    setLoading(true);
+    setError(null);
+    setExpensesLoading(true);
     api<ApiExpense[]>(`/api/groups/${currentGroupId}/expenses`)
       .then((raw) => {
         if (!cancelled) setExpenses((Array.isArray(raw) ? raw : []).map(toExpense));
@@ -175,14 +182,15 @@ export function GroupProvider({ children }: { children: ReactNode }) {
         if (!cancelled) setError('Could not load expenses.');
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setExpensesLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [user, currentGroupId]);
+  }, [user, currentGroupId, currentGroup]);
 
   const selectGroup = useCallback((id: string) => {
+    setExpenses([]);
     setCurrentGroupId(id);
   }, []);
 
@@ -194,18 +202,20 @@ export function GroupProvider({ children }: { children: ReactNode }) {
       })
     );
     setGroups((prev) => [created, ...prev]);
+    setExpenses([]);
     setCurrentGroupId(created.id);
     return true;
   }, []);
 
   const deleteGroup = useCallback(async (id: string) => {
     await api(`/api/groups/${id}`, { method: 'DELETE' });
-    setGroups((prev) => {
-      const next = prev.filter((g) => g.id !== id);
-      setCurrentGroupId((cur) => (cur === id ? next[0]?.id ?? null : cur));
-      return next;
-    });
-  }, []);
+    const next = groups.filter((g) => g.id !== id);
+    setGroups(next);
+    if (currentGroupId === id) {
+      setExpenses([]);
+      setCurrentGroupId(next[0]?.id ?? null);
+    }
+  }, [groups, currentGroupId]);
 
   const addExpense = useCallback(
     async (
@@ -283,20 +293,28 @@ export function GroupProvider({ children }: { children: ReactNode }) {
   const equalShare = people.length > 0 ? total / people.length : 0;
 
   const balances = useMemo<PersonBalance[]>(() => {
-    return people.map((person) => {
-      const paid = expenses
-        .filter((e) => e.paidById === person.id)
-        .reduce((sum, e) => sum + e.amount, 0);
-      const share = expenses.reduce((sum, e) => {
-        const participants =
-          e.sharedWithIds && e.sharedWithIds.length > 0
-            ? e.sharedWithIds
-            : people.map((p) => p.id);
-        if (!participants.includes(person.id)) return sum;
-        return sum + e.amount / participants.length;
-      }, 0);
-      return { person, paid, share, balance: paid - share };
-    });
+    // Match the server's exact allocation of the last few paise.
+    const scale = 60;
+    const rows = people.map((person) => ({ person, paid: 0, units: 0, share: 0 }));
+    let totalPaise = 0;
+    for (const expense of expenses) {
+      const payer = rows.find(({ person }) => person.id === expense.paidById);
+      const participants = expense.sharedWithIds ?? people.map(({ id }) => id);
+      if (!payer || !participants.length) continue;
+      const paise = Math.round(expense.amount * 100);
+      payer.paid += paise;
+      totalPaise += paise;
+      for (const row of rows) {
+        if (participants.includes(row.person.id)) row.units += paise * (scale / participants.length);
+      }
+    }
+    for (const row of rows) row.share = Math.floor(row.units / scale);
+    const ranked = [...rows].sort((a, b) => (b.units % scale) - (a.units % scale));
+    const unassigned = totalPaise - rows.reduce((sum, row) => sum + row.share, 0);
+    for (const row of ranked.slice(0, Math.max(0, unassigned))) row.share++;
+    return rows.map(({ person, paid, share }) => ({
+      person, paid: paid / 100, share: share / 100, balance: (paid - share) / 100,
+    }));
   }, [people, expenses]);
 
   const value: GroupState = {
